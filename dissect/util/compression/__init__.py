@@ -47,6 +47,7 @@ __all__ = [
     "lzop",
     "lzrc",
     "lzvn",
+    "lzx",
     "lzxpress",
     "lzxpress9",
     "lzxpress_huffman",
