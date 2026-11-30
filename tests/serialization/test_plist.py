@@ -5,7 +5,7 @@ import uuid
 from plistlib import UID
 from unittest.mock import MagicMock, patch
 
-from dissect.util.serialize.plist import NSKeyedArchiver
+from dissect.util.serialization.plist import NSKeyedArchiver
 from tests._utils import absolute_path
 
 
@@ -153,7 +153,7 @@ def test_plist_binary_simple() -> None:
     Reference:
         - https://corp.digitalcorpora.org/corpora/iOS17/
     """
-    with absolute_path("_data/serialize/com.apple.batterydata.discharging.plist").open("rb") as fh:
+    with absolute_path("_data/serialization/com.apple.batterydata.discharging.plist").open("rb") as fh:
         obj = NSKeyedArchiver(fh)
         assert obj.get("Serial") == "F8Y93533LR1M6YN7A"
         assert obj.get("Format Version") == 4

@@ -5,7 +5,7 @@ import sys
 from pathlib import Path
 from typing import Any
 
-from dissect.util.serialize.plist import NSKeyedArchiver, NSObject
+from dissect.util.serialization.plist import NSKeyedArchiver, NSObject
 
 
 def main() -> int:
