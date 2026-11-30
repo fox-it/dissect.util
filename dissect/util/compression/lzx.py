@@ -26,9 +26,9 @@ _H = struct.Struct("<H")
 _i = struct.Struct("<i")
 _3I = struct.Struct("<3I")
 
-WINDOW_SIZE = 32768
-BLOCK_SIZE = 32768
-E8_FILE_SIZE = 12000000
+WINDOW_SIZE = 32 * 1024
+BLOCK_SIZE = 32 * 1024
+E8_FILE_SIZE = 12_000_000
 
 VERBATIM = 1
 ALIGNED = 2
