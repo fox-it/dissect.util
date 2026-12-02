@@ -150,9 +150,10 @@ def test_dostimestamp() -> None:
 
 
 def test_fatxtimestamp() -> None:
-    """Test that FATX timestamps count the year from 2000 and use the full MS-DOS hour and minute fields."""
+    """Test that FATX timestamps count the year from 2000, use the full MS-DOS hour and minute fields and read 0."""
     assert ts.fatxtimestamp(0x34B04B24) == datetime(2026, 5, 16, 9, 25, 8, tzinfo=timezone.utc)
     assert ts.fatxtimestamp(0x0021BF7D) == datetime(2000, 1, 1, 23, 59, 58, tzinfo=timezone.utc)
+    assert ts.fatxtimestamp(0) == datetime(2000, 1, 1, 0, 0, tzinfo=timezone.utc)
 
 
 def test_negative_timestamps() -> None:

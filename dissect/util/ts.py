@@ -330,7 +330,9 @@ def fatxtimestamp(ts: int) -> datetime:
     """Converts original Xbox FATX timestamps to aware datetime objects in UTC.
 
     FATX timestamps are MS-DOS timestamps with the year counted from 2000 instead of 1980, recorded in UTC instead of
-    local time. Xbox 360 FATX timestamps count from 1980, so use :func:`dostimestamp` for those.
+    local time. The Xbox kernel stores its system time in the timestamp, and the system time is in UTC: local time is
+    the system time minus the time zone bias from the EEPROM. Xbox 360 FATX timestamps count from 1980, so use
+    :func:`dostimestamp` for those.
 
     .. code-block::
 
@@ -346,6 +348,10 @@ def fatxtimestamp(ts: int) -> datetime:
             ULONG AsULONG;
         } FAT_TIME_STAMP;
 
+    References:
+        - https://xboxdevwiki.net/EEPROM
+        - https://github.com/XboxDev/nxdk/blob/fafbe41b48fa00a31b79dd49ad1f86a30adcdd9e/lib/winapi/sysinfo.c#L61-L97
+
     Args:
         ts: FATX timestamp.
 
@@ -355,8 +361,8 @@ def fatxtimestamp(ts: int) -> datetime:
     date, time = ts >> 16, ts & 0xFFFF
     return datetime(
         FATX_EPOCH_YEAR + (date >> 9),
-        (date >> 5) & 0x0F,
-        date & 0x1F,
+        ((date >> 5) & 0x0F) or 1,
+        (date & 0x1F) or 1,
         time >> 11,
         (time >> 5) & 0x3F,
         (time & 0x1F) * 2,
