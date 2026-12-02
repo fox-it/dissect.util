@@ -323,6 +323,47 @@ def dostimestamp(ts: int, centiseconds: int = 0, swap: bool = False) -> datetime
     )
 
 
+FATX_EPOCH_YEAR = 2000
+
+
+def fatxtimestamp(ts: int) -> datetime:
+    """Converts original Xbox FATX timestamps to aware datetime objects in UTC.
+
+    FATX timestamps are MS-DOS timestamps with the year counted from 2000 instead of 1980, recorded in UTC instead of
+    local time. Xbox 360 FATX timestamps count from 1980, so use :func:`dostimestamp` for those.
+
+    .. code-block::
+
+        typedef union _FAT_TIME_STAMP {
+            struct {
+                USHORT DoubleSeconds : 5;
+                USHORT Minute        : 6;
+                USHORT Hour          : 5;
+                USHORT Day           : 5;
+                USHORT Month         : 4;
+                USHORT Year          : 7; // Relative to 2000
+            };
+            ULONG AsULONG;
+        } FAT_TIME_STAMP;
+
+    Args:
+        ts: FATX timestamp.
+
+    Returns:
+        Datetime object from the passed timestamp.
+    """
+    date, time = ts >> 16, ts & 0xFFFF
+    return datetime(
+        FATX_EPOCH_YEAR + (date >> 9),
+        (date >> 5) & 0x0F,
+        date & 0x1F,
+        time >> 11,
+        (time >> 5) & 0x3F,
+        (time & 0x1F) * 2,
+        tzinfo=UTC,
+    )
+
+
 _GOTIME = struct.Struct(">BQIh")
 # Version 2 is used for zone offsets that are not whole minutes, such as local mean time (LMT)
 _GOTIME_V2 = struct.Struct(">BQIhb")

@@ -149,6 +149,12 @@ def test_dostimestamp() -> None:
     assert ts.dostimestamp(0) == datetime(1980, 1, 1, 0, 0)  # noqa: DTZ001
 
 
+def test_fatxtimestamp() -> None:
+    """Test that FATX timestamps count the year from 2000 and use the full MS-DOS hour and minute fields."""
+    assert ts.fatxtimestamp(0x34B04B24) == datetime(2026, 5, 16, 9, 25, 8, tzinfo=timezone.utc)
+    assert ts.fatxtimestamp(0x0021BF7D) == datetime(2000, 1, 1, 23, 59, 58, tzinfo=timezone.utc)
+
+
 def test_negative_timestamps() -> None:
     # -5000.0 converted to a int representation
     assert ts.oatimestamp(13885591609694748672) == datetime(1886, 4, 22, 0, 0, tzinfo=timezone.utc)
@@ -327,6 +333,12 @@ def test_golang_timestamp_invalid(raw: bytes, message: str) -> None:
             (1391424892, 3),
             datetime(2021, 7, 15, 14, 43, 56, 30000),  # noqa: DTZ001
             id="dostimestamp",
+        ),
+        pytest.param(
+            "fatxtimestamp",
+            (0x34B04B24,),
+            datetime(2026, 5, 16, 9, 25, 8, tzinfo=timezone.utc),
+            id="fatxtimestamp",
         ),
         pytest.param(
             "golangtimestamp",
