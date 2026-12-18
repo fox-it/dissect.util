@@ -153,7 +153,7 @@ def test_plist_binary_simple() -> None:
     Reference:
         - https://corp.digitalcorpora.org/corpora/iOS17/
     """
-    with absolute_path("_data/serialization/com.apple.batterydata.discharging.plist").open("rb") as fh:
+    with absolute_path("_data/serialization/plist/com.apple.batterydata.discharging.plist").open("rb") as fh:
         obj = NSKeyedArchiver(fh)
         assert obj.get("Serial") == "F8Y93533LR1M6YN7A"
         assert obj.get("Format Version") == 4
