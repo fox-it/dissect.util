@@ -19,21 +19,26 @@ implement the functions they document.
 
 from __future__ import annotations
 
-from dissect.util.compression import lz4, lzo
+from dissect.util.compression import brotli, lz4, lzo
 
+brotli_python = brotli
 lz4_python = lz4
 lzo_python = lzo
 
 try:
     from dissect.util import _native
 
+    brotli = brotli_native = _native.compression.brotli
     lz4 = lz4_native = _native.compression.lz4
     lzo = lzo_native = _native.compression.lzo
 except (ImportError, AttributeError):
-    lz4_native = lzo_native = None
+    brotli_native = lz4_native = lzo_native = None
 
 __all__ = [
     "adc",
+    "brotli",
+    "brotli_native",
+    "brotli_python",
     "huffman",
     "lz4",
     "lz4_native",

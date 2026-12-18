@@ -9,5 +9,6 @@ crate-type = ["cdylib"]
 
 [dependencies]
 pyo3 = "0.26"
+brotli = "9"
 lz4_flex = "0.11"
 lzokay-native = "0.1"
