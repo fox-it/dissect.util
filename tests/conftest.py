@@ -41,6 +41,13 @@ def _native_or_python(module: ModuleType, name: str, request: pytest.FixtureRequ
 
 
 @pytest.fixture(scope="session", params=[True, False], ids=["native", "python"])
+def brotli(request: pytest.FixtureRequest) -> ModuleType:
+    from dissect.util import compression
+
+    return _native_or_python(compression, "brotli", request)
+
+
+@pytest.fixture(scope="session", params=[True, False], ids=["native", "python"])
 def lz4(request: pytest.FixtureRequest) -> ModuleType:
     from dissect.util import compression
 
