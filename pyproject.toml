@@ -54,6 +54,7 @@ dev = [
 ]
 
 [project.scripts]
+dissect-deserialize-java = "dissect.util.tools.serialization.java:main"
 dissect-deserialize-plist = "dissect.util.tools.serialization.plist:main"
 
 [tool.ruff]
