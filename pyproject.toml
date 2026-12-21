@@ -55,6 +55,7 @@ dev = [
 
 [project.scripts]
 dissect-deserialize-plist = "dissect.util.tools.serialization.plist:main"
+dissect-deserialize-v8 = "dissect.util.tools.serialization.v8:main"
 
 [tool.ruff]
 line-length = 120
