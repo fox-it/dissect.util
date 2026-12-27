@@ -35,6 +35,7 @@ _NORMAL_COMPARISON_OPERATORS = [op for op in ComparisonOperator if op != Compari
 _SORTED_COMPARISON_OPERATORS = sorted(_NORMAL_COMPARISON_OPERATORS, key=lambda op: len(op.value), reverse=True)
 
 _RE_EXTENDED = re.compile(r"(.+?):(.+?):=(.+)?")
+_RE_COMPARISON = re.compile("|".join(re.escape(op.value) for op in _SORTED_COMPARISON_OPERATORS))
 
 
 class SearchFilter:
@@ -98,33 +99,27 @@ class SearchFilter:
             self.attribute, self._extended_rule, self.value = match.groups()
             return
 
-        # Regular operator parsing
-        test = query
-        operators: list[ComparisonOperator] = []
-        for op in _SORTED_COMPARISON_OPERATORS:
-            if op.value not in test:
-                continue
-
-            if test.count(op.value) > 1:
-                raise InvalidQueryError(f"Comparison operator {op.value} found multiple times in query: {self.query}")
-
-            operators.append(op)
-            test = test.replace(op.value, "")
-
-        if len(operators) == 0:
+        # An attribute can't contain a comparison operator, so the first one separates the attribute from the value
+        if (match := _RE_COMPARISON.search(query)) is None:
             raise InvalidQueryError(
                 f"No comparison operator found in query: {self.query}. "
                 f"Expected one of {[op.value for op in _NORMAL_COMPARISON_OPERATORS]}."
             )
 
+        self.operator = ComparisonOperator(match.group())
+        self.attribute, self.value = query[: match.start()], query[match.end() :]
+
+        # Parentheses in a value must be escaped as \28 and \29, so these belong to another filter
+        if "(" in self.value or ")" in self.value:
+            raise InvalidQueryError(f"Unescaped parentheses in value of query: {self.query}")
+
+        # A value can contain an equals sign, for example in a distinguished name (CN=Henk,DC=example,DC=com)
+        operators = [self.operator.value, *(op for op in _RE_COMPARISON.findall(self.value) if op != "=")]
         if len(operators) > 1:
             raise InvalidQueryError(
-                f"Multiple comparison operators found in query: {self.query} -> {[o.value for o in operators]} "
+                f"Multiple comparison operators found in query: {self.query} -> {operators} "
                 f"Expected only one of {[op.value for op in _NORMAL_COMPARISON_OPERATORS]}."
             )
-
-        self.operator = operators[0]
-        self.attribute, _, self.value = query.partition(self.operator.value)
 
     def _parse_nested(self) -> None:
         """Parse nested filter."""

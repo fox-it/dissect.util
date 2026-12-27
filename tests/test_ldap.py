@@ -16,7 +16,7 @@ from dissect.util.ldap import (
     ("query", "match"),
     [
         ("(&(objectClass=user)(name=Henk)))", "Unbalanced parentheses"),
-        ("(objectClass=user)(name=Henk)", "Comparison operator = found multiple times in query"),
+        ("(objectClass=user)(name=Henk)", "Unescaped parentheses in value of query"),
         ("", "Empty query"),
         ("name=test", "Query must be wrapped in parentheses"),
         ("()", "Empty parentheses found"),
@@ -43,6 +43,42 @@ def test_wildcards(query: str, attribute: str, value: str) -> None:
     parsed = SearchFilter.parse(query, optimize=False)
     assert parsed.attribute == attribute
     assert parsed.value == value
+
+
+@pytest.mark.parametrize(
+    ("query", "attribute", "operator", "value"),
+    [
+        (
+            "(distinguishedName=CN=Henk,OU=Users,DC=example,DC=com)",
+            "distinguishedName",
+            ComparisonOperator.EQ,
+            "CN=Henk,OU=Users,DC=example,DC=com",
+        ),
+        (
+            "(memberOf~=CN=Admins,DC=example,DC=com)",
+            "memberOf",
+            ComparisonOperator.APPROX,
+            "CN=Admins,DC=example,DC=com",
+        ),
+        ("(info>=a=b)", "info", ComparisonOperator.GE, "a=b"),
+        ("(thumbprint=YWJjZA==)", "thumbprint", ComparisonOperator.EQ, "YWJjZA=="),
+    ],
+)
+def test_equals_sign_in_value(query: str, attribute: str, operator: ComparisonOperator, value: str) -> None:
+    """Test that a value can contain equals signs."""
+    parsed = SearchFilter.parse(query)
+    assert parsed.attribute == attribute
+    assert parsed.operator == operator
+    assert parsed.value == value
+    assert parsed.format() == query
+
+
+def test_equals_sign_in_value_nested() -> None:
+    """Test that a value of a nested filter can contain equals signs."""
+    query = "(&(objectClass=user)(memberOf=CN=Admins,DC=example,DC=com))"
+    parsed = SearchFilter.parse(query, optimize=False)
+    assert [child.value for child in parsed.children] == ["user", "CN=Admins,DC=example,DC=com"]
+    assert parsed.format() == query
 
 
 def test_wildcards_nested() -> None:
